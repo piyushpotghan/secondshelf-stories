@@ -28,6 +28,7 @@ const Navbar = () => {
               Home
             </Link>
           </li>
+          
           <li>
             <Link to="/about" className={linkClasses("/about")}>
               About Us
@@ -43,12 +44,17 @@ const Navbar = () => {
           {isLoggedIn && (
             <>
               <li>
-                <Link to="/dashboard" className={linkClasses("/dashboard")}>
+                <Link to="/User/Dashboard" className={linkClasses("/User/Dashboard")}>
                   Dashboard
                 </Link>
               </li>
+              <Link
+  to="/cart"
+>
+  🛒 Cart
+</Link>
               <li>
-                <Link to="/profile" className={linkClasses("/profile")}>
+               <Link to="/profile" className={linkClasses("/profile")}>
                   Profile
                 </Link>
               </li>

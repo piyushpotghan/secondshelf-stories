@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const BookDetails = () => {
   const { id } = useParams();
-  const { user } = useAuth(); // ✅ get logged-in user
+  const { user } = useAuth();
   const [book, setBook] = useState(null);
+  const navigate = useNavigate();
+
 
   useEffect(() => {
     fetch(`http://localhost:1000/api/books/${id}`)
@@ -15,42 +18,114 @@ const BookDetails = () => {
   }, [id]);
 
   if (!book) {
-    return <p className="text-center text-gray-400 mt-10">Loading book details...</p>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100">
+        <p className="text-xl text-gray-600">Loading book details...</p>
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col md:flex-row items-center justify-center min-h-[80vh] p-6 bg-gray-900 text-white">
-      {/* Book Image */}
-      <div className="w-full md:w-1/3 flex justify-center mb-6 md:mb-0">
-        <img
-          src={book.image}
-          alt={book.title}
-          className="w-64 h-80 object-cover rounded-lg shadow-lg"
-        />
-      </div>
+    
+    <div className="min-h-screen bg-gray-900 py-10 px-4">
+      <button
+  onClick={() => navigate("/books")}
+  className="mb-6 flex items-center gap-2 bg-gray-400 hover:bg-gray-100 text-gray-800 px-5 py-3 rounded-xl shadow-md font-semibold transition"
+>
+  ← Back to Books
+</button>
+      <div className="max-w-6xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden">
+        <div className="grid md:grid-cols-2 gap-10 p-8"> 
 
-      {/* Book Details */}
-      <div className="md:w-2/3 md:pl-10">
-        <h2 className="text-3xl font-bold mb-2">{book.title}</h2>
-        <p className="text-lg text-gray-400 mb-2">By {book.author}</p>
-        <p className="text-xl text-green-400 font-semibold mb-4">₹{book.price}</p>
-        <p className="text-gray-300 mb-6">{book.desc}</p>
-
-        {/* Buttons only if logged in */}
-        {user ? (
-          <div className="flex space-x-4">
-            <button className="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition">
-              Add to Cart
-            </button>
-            <button className="px-6 py-2 bg-pink-600 hover:bg-pink-700 rounded-lg transition">
-              Add to Favorite ❤️
-            </button>
+          {/* Book Cover */}
+          <div className="flex justify-center items-center bg-gray-500 rounded-2xl p-6">
+            <img
+              src={book.image}
+              alt={book.title}
+              className="w-full max-w-sm h-[500px] object-contain drop-shadow-2xl hover:scale-105 transition duration-300"
+            />
           </div>
-        ) : (
-          <p className="text-yellow-400 mt-4">
-            Please login to add this book to your cart or favorites.
-          </p>
-        )}
+          
+
+          {/* Book Details */}
+          <div className="flex flex-col justify-center">
+
+            <span className="inline-block bg-blue-100 text-blue-700 px-4 py-1 rounded-full text-sm font-medium mb-4 w-fit">
+              {book.category || "Book"}
+            </span>
+
+            <h1 className="text-5xl font-extrabold text-gray-900 mb-3">
+              {book.title}
+            </h1>
+
+            <p className="text-xl text-gray-600 mb-4">
+              by <span className="font-semibold">{book.author}</span>
+            </p>
+
+            <div className="text-4xl font-bold text-black mb-6">
+              ₹{book.price}
+            </div>
+
+            <p className="text-gray-700 leading-relaxed text-lg mb-8">
+              {book.desc}
+            </p>
+
+            {user ? (
+              <div className="flex flex-col sm:flex-row gap-4">
+                <button
+  onClick={() => {
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    const existingBook = cart.find((item) => item.id === book.id);
+
+    if (existingBook) {
+      existingBook.quantity += 1;
+    } else {
+      cart.push({
+        ...book,
+        quantity: 1,
+      });
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    alert("Book added to cart!");
+  }}
+  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold text-lg transition"
+>
+  🛒 Add to Cart
+</button>
+                <button className="flex-1 bg-pink-500 hover:bg-pink-600 text-white py-3 rounded-xl font-semibold text-lg transition">
+                  ❤️ Add to Favorites
+                </button>
+              </div>
+            ) : (
+              <div className="bg-yellow-100 text-yellow-800 p-4 rounded-xl font-medium">
+                Please login to add this book to your cart or favorites.
+              </div>
+            )}
+
+            {/* Extra Information */}
+            <div className="grid grid-cols-2 gap-4 mt-8">
+              <div className="bg-gray-100 p-4 rounded-xl">
+                <p className="text-gray-500 text-sm">Category</p>
+                <p className="font-semibold">
+                  {book.category || "General"}
+                </p>
+              </div>
+              
+
+              <div className="bg-gray-100 p-4 rounded-xl">
+                <p className="text-gray-500 text-sm">Availability</p>
+                <p className="font-semibold text-green-600">
+                  In Stock
+                </p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
       </div>
     </div>
   );
